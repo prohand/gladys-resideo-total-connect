@@ -17,7 +17,7 @@ Include, when you can:
 
 - the version of the integration and of Gladys;
 - what an attacker can do, and the steps to reproduce it;
-- the log lines that help (remove tokens, passwords and addresses first).
+- the log lines that help (remove tokens, passwords, user codes and addresses first).
 
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
@@ -26,6 +26,14 @@ once users can update.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration handles your Total Connect username, password and panel user
+code: it keeps them in the Gladys configuration and in memory only, sends them
+to the Resideo cloud alone (over HTTPS, the username and password
+RSA-encrypted), and never logs them.
+A leak of one of them, or a way to arm or disarm the alarm without them, is in
+scope.
+
 Out of scope: Gladys Assistant itself (report to
 [GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and
-the third-party services and APIs this integration talks to.
+the third-party services and APIs this integration talks to (the Resideo
+Total Connect service: report to Resideo).
