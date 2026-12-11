@@ -4,176 +4,783 @@
   "name": "Resideo Total Connect",
   "description": {
     "en": "Resideo Total Connect 2.0 alarms: arm, disarm, zone sensors, status",
-    "fr": "Intégration Resideo Total Connect pour Gladys Assistant.",
-    "de": "Resideo Total Connect-Integration für Gladys Assistant.",
-    "es": "Integración de Resideo Total Connect para Gladys Assistant."
+    "fr": "Alarmes Resideo Total Connect 2.0 : armement, désarmement, capteurs de zone, état",
+    "de": "Resideo Total Connect 2.0 Alarmanlagen: scharf/unscharf schalten, Zonenmelder, Status",
+    "es": "Alarmas Resideo Total Connect 2.0: armar, desarmar, sensores de zona y estado"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-resideo-total-connect:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-resideo-total-connect/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your Total Connect account",
+        "fr": "Votre compte Total Connect",
+        "de": "Ihr Total Connect-Konto",
+        "es": "Su cuenta de Total Connect"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Enter the username and password you use in the Total Connect 2.0 app (a dedicated user created for Gladys is best). Gladys reaches your panel through the Resideo cloud. To see doors open and motion in real time, ask your security dealer to enable the sensor events on your account.",
+        "fr": "Saisissez le nom d'utilisateur et le mot de passe de l'application Total Connect 2.0 (idéalement un utilisateur créé pour Gladys). Gladys joint votre centrale via le cloud Resideo. Pour voir les ouvertures et les mouvements en temps réel, demandez à votre installateur d'activer les événements des capteurs sur votre compte.",
+        "de": "Geben Sie den Benutzernamen und das Passwort der Total Connect 2.0-App ein (am besten ein eigener Benutzer für Gladys). Gladys erreicht Ihre Zentrale über die Resideo-Cloud. Damit offene Türen und Bewegungen in Echtzeit erscheinen, bitten Sie Ihren Errichter, die Sensorereignisse für Ihr Konto zu aktivieren.",
+        "es": "Introduzca el usuario y la contraseña de la aplicación Total Connect 2.0 (mejor un usuario creado para Gladys). Gladys accede a su central a través de la nube de Resideo. Para ver aperturas y movimientos en tiempo real, pida a su instalador que active los eventos de sensores en su cuenta."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://totalconnect2.com",
+          "label": {
+            "en": "Total Connect 2.0",
+            "fr": "Total Connect 2.0",
+            "de": "Total Connect 2.0",
+            "es": "Total Connect 2.0"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "Username",
+        "fr": "Nom d'utilisateur",
+        "de": "Benutzername",
+        "es": "Usuario"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "placeholder": {
+        "en": "Your Total Connect username",
+        "fr": "Votre nom d'utilisateur Total Connect",
+        "de": "Ihr Total Connect-Benutzername",
+        "es": "Su usuario de Total Connect"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "usercode",
+      "type": "secret",
+      "label": {
+        "en": "Panel user code",
+        "fr": "Code utilisateur de la centrale",
+        "de": "Benutzercode der Zentrale",
+        "es": "Código de usuario de la central"
+      },
+      "description": {
+        "en": "The code you type on the keypad to arm and disarm (digits only). Leave empty if your account arms without a code.",
+        "fr": "Le code que vous tapez sur le clavier pour armer et désarmer (chiffres uniquement). Laissez vide si votre compte arme sans code.",
+        "de": "Der Code, den Sie am Bedienteil zum Scharf- und Unscharfschalten eingeben (nur Ziffern). Leer lassen, wenn Ihr Konto keinen Code braucht.",
+        "es": "El código que teclea en el teclado para armar y desarmar (solo cifras). Déjelo vacío si su cuenta arma sin código."
+      },
+      "placeholder": {
+        "en": "e.g. 1234",
+        "fr": "ex. 1234",
+        "de": "z. B. 1234",
+        "es": "p. ej. 1234"
+      },
+      "required": false
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the panel status is read from Total Connect, in seconds.",
+        "fr": "Fréquence de lecture de l'état de la centrale sur Total Connect, en secondes.",
+        "de": "Wie oft der Status der Zentrale bei Total Connect abgefragt wird, in Sekunden.",
+        "es": "Frecuencia de lectura del estado de la central en Total Connect, en segundos."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": 30,
+      "min": 15,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 90
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "alarm_triggered",
+      "label": {
+        "en": "Alarm triggered",
+        "fr": "Alarme déclenchée",
+        "de": "Alarm ausgelöst",
+        "es": "Alarma disparada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The panel went into alarm: intrusion, fire or carbon monoxide.",
+        "fr": "La centrale est passée en alarme : intrusion, incendie ou monoxyde de carbone.",
+        "de": "Die Zentrale hat Alarm ausgelöst: Einbruch, Feuer oder Kohlenmonoxid.",
+        "es": "La central entró en alarma: intrusión, incendio o monóxido de carbono."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Alarm panel",
+            "fr": "Centrale d'alarme",
+            "de": "Alarmzentrale",
+            "es": "Central de alarma"
+          }
         },
         {
-          "key": "target",
+          "key": "alarm_type",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Alarm type",
+            "fr": "Type d'alarme",
+            "de": "Alarmart",
+            "es": "Tipo de alarma"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "burglary",
+              "label": { "en": "Intrusion", "fr": "Intrusion", "de": "Einbruch", "es": "Intrusión" }
+            },
+            {
+              "value": "fire",
+              "label": { "en": "Fire", "fr": "Incendie", "de": "Feuer", "es": "Incendio" }
+            },
+            {
+              "value": "carbon_monoxide",
+              "label": {
+                "en": "Carbon monoxide",
+                "fr": "Monoxyde de carbone",
+                "de": "Kohlenmonoxid",
+                "es": "Monóxido de carbono"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "alarm_type",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Alarm type",
+            "fr": "Type d'alarme",
+            "de": "Alarmart",
+            "es": "Tipo de alarma"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": { "en": "Location", "fr": "Site", "de": "Standort", "es": "Ubicación" }
+        },
+        {
+          "key": "zones",
+          "type": "string",
+          "label": {
+            "en": "Zones in alarm",
+            "fr": "Zones en alarme",
+            "de": "Zonen im Alarm",
+            "es": "Zonas en alarma"
+          }
+        }
+      ]
+    },
+    {
+      "key": "arming_state_changed",
+      "label": {
+        "en": "Arming state changed",
+        "fr": "État d'armement modifié",
+        "de": "Scharfschaltzustand geändert",
+        "es": "Estado de armado cambiado"
+      },
+      "description": {
+        "en": "The panel was armed, disarmed, or its state changed.",
+        "fr": "La centrale a été armée, désarmée, ou son état a changé.",
+        "de": "Die Zentrale wurde scharf oder unscharf geschaltet, oder ihr Zustand hat sich geändert.",
+        "es": "La central se armó, se desarmó o su estado cambió."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Alarm panel",
+            "fr": "Centrale d'alarme",
+            "de": "Alarmzentrale",
+            "es": "Central de alarma"
+          }
+        },
+        {
+          "key": "state",
+          "type": "multi_select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
+          "options": [
+            {
+              "value": "disarmed",
+              "label": { "en": "Disarmed", "fr": "Désarmée", "de": "Unscharf", "es": "Desarmada" }
+            },
+            {
+              "value": "armed_away",
+              "label": {
+                "en": "Armed away",
+                "fr": "Armée (absence)",
+                "de": "Scharf (abwesend)",
+                "es": "Armada (ausente)"
+              }
+            },
+            {
+              "value": "armed_home",
+              "label": {
+                "en": "Armed home",
+                "fr": "Armée (présence)",
+                "de": "Scharf (zu Hause)",
+                "es": "Armada (en casa)"
+              }
+            },
+            {
+              "value": "armed_night",
+              "label": {
+                "en": "Armed night",
+                "fr": "Armée (nuit)",
+                "de": "Scharf (Nacht)",
+                "es": "Armada (noche)"
+              }
+            },
+            {
+              "value": "armed_custom_bypass",
+              "label": {
+                "en": "Armed (custom bypass)",
+                "fr": "Armée (zones exclues)",
+                "de": "Scharf (überbrückt)",
+                "es": "Armada (zonas anuladas)"
+              }
+            },
+            {
+              "value": "arming",
+              "label": {
+                "en": "Arming",
+                "fr": "Armement",
+                "de": "Wird scharf geschaltet",
+                "es": "Armando"
+              }
+            },
+            {
+              "value": "disarming",
+              "label": {
+                "en": "Disarming",
+                "fr": "Désarmement",
+                "de": "Wird unscharf geschaltet",
+                "es": "Desarmando"
+              }
+            },
+            {
+              "value": "triggered",
+              "label": { "en": "In alarm", "fr": "En alarme", "de": "Im Alarm", "es": "En alarma" }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "previous_state",
+          "type": "string",
+          "label": {
+            "en": "Previous state",
+            "fr": "État précédent",
+            "de": "Vorheriger Zustand",
+            "es": "Estado anterior"
+          }
+        },
+        {
+          "key": "location",
+          "type": "string",
+          "label": { "en": "Location", "fr": "Site", "de": "Standort", "es": "Ubicación" }
+        }
+      ]
+    },
+    {
+      "key": "trouble_detected",
+      "label": {
+        "en": "Trouble detected",
+        "fr": "Défaut détecté",
+        "de": "Störung erkannt",
+        "es": "Avería detectada"
+      },
+      "description": {
+        "en": "Mains power lost, low battery, tamper or a sensor out of reach, on the panel or a zone.",
+        "fr": "Coupure secteur, pile faible, sabotage ou capteur hors de portée, sur la centrale ou une zone.",
+        "de": "Netzausfall, schwache Batterie, Sabotage oder Melder außer Reichweite, an Zentrale oder Zone.",
+        "es": "Corte de red, batería baja, sabotaje o sensor fuera de alcance, en la central o una zona."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Panel or zone",
+            "fr": "Centrale ou zone",
+            "de": "Zentrale oder Zone",
+            "es": "Central o zona"
+          }
+        },
+        {
+          "key": "problem",
+          "type": "multi_select",
+          "label": { "en": "Problem", "fr": "Problème", "de": "Problem", "es": "Problema" },
+          "options": [
+            {
+              "value": "ac_loss",
+              "label": {
+                "en": "Mains power lost",
+                "fr": "Coupure secteur",
+                "de": "Netzausfall",
+                "es": "Corte de red eléctrica"
+              }
+            },
+            {
+              "value": "low_battery",
+              "label": {
+                "en": "Low battery",
+                "fr": "Pile faible",
+                "de": "Batterie schwach",
+                "es": "Batería baja"
+              }
+            },
+            {
+              "value": "tamper",
+              "label": { "en": "Tamper", "fr": "Sabotage", "de": "Sabotage", "es": "Sabotaje" }
+            },
+            {
+              "value": "communication_failure",
+              "label": {
+                "en": "Sensor out of reach",
+                "fr": "Capteur hors de portée",
+                "de": "Melder außer Reichweite",
+                "es": "Sensor fuera de alcance"
+              }
+            }
+          ]
+        }
+      ],
+      "variables": [
+        {
+          "key": "problem",
+          "type": "string",
+          "label": { "en": "Problem", "fr": "Problème", "de": "Problem", "es": "Problema" }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Panel or zone name",
+            "fr": "Nom de la centrale ou de la zone",
+            "de": "Name der Zentrale oder Zone",
+            "es": "Nombre de la central o zona"
+          }
+        }
+      ]
+    },
+    {
+      "key": "connection_lost",
+      "label": {
+        "en": "Total Connect unreachable",
+        "fr": "Total Connect injoignable",
+        "de": "Total Connect nicht erreichbar",
+        "es": "Total Connect no disponible"
+      },
+      "description": {
+        "en": "Gladys lost the connection to Total Connect or to the panel.",
+        "fr": "Gladys a perdu la connexion à Total Connect ou à la centrale.",
+        "de": "Gladys hat die Verbindung zu Total Connect oder zur Zentrale verloren.",
+        "es": "Gladys perdió la conexión con Total Connect o con la central."
+      },
+      "variables": [
+        {
+          "key": "reason",
+          "type": "string",
+          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "arm",
+      "label": {
+        "en": "Arm the alarm",
+        "fr": "Armer l'alarme",
+        "de": "Alarm scharf schalten",
+        "es": "Armar la alarma"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Arm the panel of a location in the chosen mode.",
+        "fr": "Arme la centrale d'un site dans le mode choisi.",
+        "de": "Schaltet die Zentrale eines Standorts im gewählten Modus scharf.",
+        "es": "Arma la central de una ubicación en el modo elegido."
+      },
+      "timeout_seconds": 90,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Alarm panel",
+            "fr": "Centrale d'alarme",
+            "de": "Alarmzentrale",
+            "es": "Central de alarma"
+          },
+          "required": true
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": { "en": "Mode", "fr": "Mode", "de": "Modus", "es": "Modo" },
+          "required": true,
+          "default": "away",
+          "options": [
+            {
+              "value": "away",
+              "label": { "en": "Away", "fr": "Absence", "de": "Abwesend", "es": "Ausente" }
+            },
+            {
+              "value": "home",
+              "label": { "en": "Home (stay)", "fr": "Présence", "de": "Zu Hause", "es": "En casa" }
+            },
+            {
+              "value": "night",
+              "label": { "en": "Night", "fr": "Nuit", "de": "Nacht", "es": "Noche" }
+            },
+            {
+              "value": "away_instant",
+              "label": {
+                "en": "Away, instant",
+                "fr": "Absence, immédiat",
+                "de": "Abwesend, sofort",
+                "es": "Ausente, inmediato"
+              }
+            },
+            {
+              "value": "home_instant",
+              "label": {
+                "en": "Home, instant",
+                "fr": "Présence, immédiat",
+                "de": "Zu Hause, sofort",
+                "es": "En casa, inmediato"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "previous_state",
+          "type": "string",
+          "label": {
+            "en": "State before arming",
+            "fr": "État avant l'armement",
+            "de": "Zustand vor dem Scharfschalten",
+            "es": "Estado antes de armar"
+          }
+        }
+      ]
+    },
+    {
+      "key": "disarm",
+      "label": {
+        "en": "Disarm the alarm",
+        "fr": "Désarmer l'alarme",
+        "de": "Alarm unscharf schalten",
+        "es": "Desarmar la alarma"
+      },
+      "description": {
+        "en": "Disarm the panel of a location.",
+        "fr": "Désarme la centrale d'un site.",
+        "de": "Schaltet die Zentrale eines Standorts unscharf.",
+        "es": "Desarma la central de una ubicación."
+      },
+      "timeout_seconds": 90,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Alarm panel",
+            "fr": "Centrale d'alarme",
+            "de": "Alarmzentrale",
+            "es": "Central de alarma"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "previous_state",
+          "type": "string",
+          "label": {
+            "en": "State before disarming",
+            "fr": "État avant le désarmement",
+            "de": "Zustand vor dem Unscharfschalten",
+            "es": "Estado antes de desarmar"
+          }
+        }
+      ]
+    },
+    {
+      "key": "bypass_zone",
+      "label": {
+        "en": "Bypass a zone",
+        "fr": "Exclure une zone",
+        "de": "Zone überbrücken",
+        "es": "Anular una zona"
+      },
+      "description": {
+        "en": "Ignore a zone until the next disarm (an open window, for example).",
+        "fr": "Ignore une zone jusqu'au prochain désarmement (une fenêtre ouverte, par exemple).",
+        "de": "Ignoriert eine Zone bis zum nächsten Unscharfschalten (z. B. ein offenes Fenster).",
+        "es": "Ignora una zona hasta el próximo desarmado (una ventana abierta, por ejemplo)."
+      },
+      "timeout_seconds": 90,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": { "en": "Zone", "fr": "Zone", "de": "Zone", "es": "Zona" },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "zone",
+          "type": "string",
+          "label": {
+            "en": "Bypassed zone",
+            "fr": "Zone exclue",
+            "de": "Überbrückte Zone",
+            "es": "Zona anulada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "clear_bypass",
+      "label": {
+        "en": "Clear the bypasses",
+        "fr": "Annuler les exclusions",
+        "de": "Überbrückungen aufheben",
+        "es": "Quitar las anulaciones"
+      },
+      "description": {
+        "en": "Put every bypassed zone of a location back in service.",
+        "fr": "Remet en service toutes les zones exclues d'un site.",
+        "de": "Nimmt alle überbrückten Zonen eines Standorts wieder in Betrieb.",
+        "es": "Vuelve a activar todas las zonas anuladas de una ubicación."
+      },
+      "timeout_seconds": 90,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Alarm panel",
+            "fr": "Centrale d'alarme",
+            "de": "Alarmzentrale",
+            "es": "Central de alarma"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "cleared_zones",
+          "type": "number",
+          "label": {
+            "en": "Zones put back in service",
+            "fr": "Zones remises en service",
+            "de": "Wieder aktivierte Zonen",
+            "es": "Zonas reactivadas"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_status",
+      "label": {
+        "en": "Read the alarm status",
+        "fr": "Lire l'état de l'alarme",
+        "de": "Alarmstatus lesen",
+        "es": "Leer el estado de la alarma"
+      },
+      "description": {
+        "en": "Last known state of a location, to use in the following actions.",
+        "fr": "Dernier état connu d'un site, à utiliser dans les actions suivantes.",
+        "de": "Letzter bekannter Zustand eines Standorts, für die folgenden Aktionen.",
+        "es": "Último estado conocido de una ubicación, para las acciones siguientes."
+      },
+      "timeout_seconds": 10,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Alarm panel",
+            "fr": "Centrale d'alarme",
+            "de": "Alarmzentrale",
+            "es": "Central de alarma"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "key": "state",
+          "type": "string",
+          "label": { "en": "State", "fr": "État", "de": "Zustand", "es": "Estado" }
+        },
+        {
+          "key": "triggered",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": { "en": "In alarm", "fr": "En alarme", "de": "Im Alarm", "es": "En alarma" }
+        },
+        {
+          "key": "open_zones",
+          "type": "number",
+          "label": {
+            "en": "Open zones",
+            "fr": "Zones ouvertes",
+            "de": "Offene Zonen",
+            "es": "Zonas abiertas"
+          }
+        },
+        {
+          "key": "bypassed_zones",
+          "type": "number",
+          "label": {
+            "en": "Bypassed zones",
+            "fr": "Zones exclues",
+            "de": "Überbrückte Zonen",
+            "es": "Zonas anuladas"
+          }
+        },
+        {
+          "key": "ac_power_lost",
+          "type": "boolean",
+          "label": {
+            "en": "Mains power lost",
+            "fr": "Coupure secteur",
+            "de": "Netzausfall",
+            "es": "Corte de red eléctrica"
+          }
+        },
+        {
+          "key": "low_battery",
+          "type": "boolean",
+          "label": {
+            "en": "Panel battery low",
+            "fr": "Batterie de la centrale faible",
+            "de": "Batterie der Zentrale schwach",
+            "es": "Batería de la central baja"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "alarm_panel",
+      "label": {
+        "en": "Total Connect alarm",
+        "fr": "Alarme Total Connect",
+        "de": "Total Connect-Alarm",
+        "es": "Alarma Total Connect"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Arming state, panel troubles, zones to check and arming buttons.",
+        "fr": "État d'armement, défauts de la centrale, zones à vérifier et boutons d'armement.",
+        "de": "Scharfschaltzustand, Störungen der Zentrale, zu prüfende Zonen und Schaltflächen.",
+        "es": "Estado de armado, averías de la central, zonas a revisar y botones de armado."
+      },
+      "icon": "shield",
+      "action_timeout_seconds": 90,
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Alarm panel (the first one if empty)",
+            "fr": "Centrale d'alarme (la première si vide)",
+            "de": "Alarmzentrale (die erste, wenn leer)",
+            "es": "Central de alarma (la primera si está vacío)"
+          },
+          "required": false
+        },
+        {
+          "key": "allow_disarm",
+          "type": "boolean",
+          "label": {
+            "en": "Show the Disarm button",
+            "fr": "Afficher le bouton Désarmer",
+            "de": "Schaltfläche Unscharf anzeigen",
+            "es": "Mostrar el botón Desarmar"
+          },
+          "description": {
+            "en": "Anyone who sees the dashboard could disarm the alarm: enable it only on a private dashboard.",
+            "fr": "Toute personne qui voit le tableau de bord pourrait désarmer l'alarme : à n'activer que sur un tableau privé.",
+            "de": "Jeder, der das Dashboard sieht, könnte die Alarmanlage unscharf schalten: nur auf einem privaten Dashboard aktivieren.",
+            "es": "Cualquiera que vea el panel podría desarmar la alarma: actívelo solo en un panel privado."
+          },
+          "required": false,
+          "default": false
+        }
+      ]
     }
   ]
 }
