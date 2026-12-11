@@ -8,8 +8,8 @@
     "de": "Resideo Total Connect 2.0 Alarmanlagen: scharf/unscharf schalten, Zonenmelder, Status",
     "es": "Alarmas Resideo Total Connect 2.0: armar, desarmar, sensores de zona y estado"
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/prohand/gladys-resideo-total-connect:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/prohand/gladys-resideo-total-connect:1.1.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-resideo-total-connect/main/cover.png",
   "categories": ["security"],
@@ -165,11 +165,21 @@
           "options": [
             {
               "value": "burglary",
-              "label": { "en": "Intrusion", "fr": "Intrusion", "de": "Einbruch", "es": "Intrusión" }
+              "label": {
+                "en": "Intrusion",
+                "fr": "Intrusion",
+                "de": "Einbruch",
+                "es": "Intrusión"
+              }
             },
             {
               "value": "fire",
-              "label": { "en": "Fire", "fr": "Incendie", "de": "Feuer", "es": "Incendio" }
+              "label": {
+                "en": "Fire",
+                "fr": "Incendie",
+                "de": "Feuer",
+                "es": "Incendio"
+              }
             },
             {
               "value": "carbon_monoxide",
@@ -197,7 +207,12 @@
         {
           "key": "location",
           "type": "string",
-          "label": { "en": "Location", "fr": "Site", "de": "Standort", "es": "Ubicación" }
+          "label": {
+            "en": "Location",
+            "fr": "Site",
+            "de": "Standort",
+            "es": "Ubicación"
+          }
         },
         {
           "key": "zones",
@@ -249,7 +264,12 @@
           "options": [
             {
               "value": "disarmed",
-              "label": { "en": "Disarmed", "fr": "Désarmée", "de": "Unscharf", "es": "Desarmada" }
+              "label": {
+                "en": "Disarmed",
+                "fr": "Désarmée",
+                "de": "Unscharf",
+                "es": "Desarmada"
+              }
             },
             {
               "value": "armed_away",
@@ -307,7 +327,12 @@
             },
             {
               "value": "triggered",
-              "label": { "en": "In alarm", "fr": "En alarme", "de": "Im Alarm", "es": "En alarma" }
+              "label": {
+                "en": "In alarm",
+                "fr": "En alarme",
+                "de": "Im Alarm",
+                "es": "En alarma"
+              }
             }
           ]
         }
@@ -336,7 +361,12 @@
         {
           "key": "location",
           "type": "string",
-          "label": { "en": "Location", "fr": "Site", "de": "Standort", "es": "Ubicación" }
+          "label": {
+            "en": "Location",
+            "fr": "Site",
+            "de": "Standort",
+            "es": "Ubicación"
+          }
         }
       ]
     },
@@ -369,7 +399,12 @@
         {
           "key": "problem",
           "type": "multi_select",
-          "label": { "en": "Problem", "fr": "Problème", "de": "Problem", "es": "Problema" },
+          "label": {
+            "en": "Problem",
+            "fr": "Problème",
+            "de": "Problem",
+            "es": "Problema"
+          },
           "options": [
             {
               "value": "ac_loss",
@@ -391,7 +426,12 @@
             },
             {
               "value": "tamper",
-              "label": { "en": "Tamper", "fr": "Sabotage", "de": "Sabotage", "es": "Sabotaje" }
+              "label": {
+                "en": "Tamper",
+                "fr": "Sabotage",
+                "de": "Sabotage",
+                "es": "Sabotaje"
+              }
             },
             {
               "value": "communication_failure",
@@ -409,7 +449,12 @@
         {
           "key": "problem",
           "type": "string",
-          "label": { "en": "Problem", "fr": "Problème", "de": "Problem", "es": "Problema" }
+          "label": {
+            "en": "Problem",
+            "fr": "Problème",
+            "de": "Problem",
+            "es": "Problema"
+          }
         },
         {
           "key": "name",
@@ -441,7 +486,12 @@
         {
           "key": "reason",
           "type": "string",
-          "label": { "en": "Reason", "fr": "Raison", "de": "Grund", "es": "Motivo" }
+          "label": {
+            "en": "Reason",
+            "fr": "Raison",
+            "de": "Grund",
+            "es": "Motivo"
+          }
         }
       ]
     }
@@ -478,21 +528,41 @@
         {
           "key": "mode",
           "type": "select",
-          "label": { "en": "Mode", "fr": "Mode", "de": "Modus", "es": "Modo" },
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
           "required": true,
           "default": "away",
           "options": [
             {
               "value": "away",
-              "label": { "en": "Away", "fr": "Absence", "de": "Abwesend", "es": "Ausente" }
+              "label": {
+                "en": "Away",
+                "fr": "Absence",
+                "de": "Abwesend",
+                "es": "Ausente"
+              }
             },
             {
               "value": "home",
-              "label": { "en": "Home (stay)", "fr": "Présence", "de": "Zu Hause", "es": "En casa" }
+              "label": {
+                "en": "Home (stay)",
+                "fr": "Présence",
+                "de": "Zu Hause",
+                "es": "En casa"
+              }
             },
             {
               "value": "night",
-              "label": { "en": "Night", "fr": "Nuit", "de": "Nacht", "es": "Noche" }
+              "label": {
+                "en": "Night",
+                "fr": "Nuit",
+                "de": "Nacht",
+                "es": "Noche"
+              }
             },
             {
               "value": "away_instant",
@@ -590,7 +660,12 @@
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Zone", "fr": "Zone", "de": "Zone", "es": "Zona" },
+          "label": {
+            "en": "Zone",
+            "fr": "Zone",
+            "de": "Zone",
+            "es": "Zona"
+          },
           "required": true
         }
       ],
@@ -682,12 +757,22 @@
         {
           "key": "state",
           "type": "string",
-          "label": { "en": "State", "fr": "État", "de": "Zustand", "es": "Estado" }
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Zustand",
+            "es": "Estado"
+          }
         },
         {
           "key": "triggered",
           "type": "boolean",
-          "label": { "en": "In alarm", "fr": "En alarme", "de": "Im Alarm", "es": "En alarma" }
+          "label": {
+            "en": "In alarm",
+            "fr": "En alarme",
+            "de": "Im Alarm",
+            "es": "En alarma"
+          }
         },
         {
           "key": "open_zones",

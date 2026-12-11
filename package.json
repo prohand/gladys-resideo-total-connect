@@ -1,6 +1,6 @@
 {
   "name": "gladys-resideo-total-connect",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Resideo Total Connect 2.0 alarms for Gladys Assistant: arm, disarm, zone sensors, status.",
   "type": "module",
